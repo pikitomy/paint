@@ -1,3 +1,4 @@
+import { drawGuides, clearGuides } from "./awesome-guides.js";
 import { gallerySaved } from "./awesome-gallery.js";
 // @ts-check
 // eslint-disable-next-line no-unused-vars
@@ -290,6 +291,9 @@ function render_canvas_view(hcanvas, scale, viewport_x, viewport_y, is_helper_la
 		// (For the main canvas view, the helper layer is separate from (and overlaid on top of) the document canvas)
 		hctx.drawImage(main_canvas, viewport_x, viewport_y, hcanvas.width, hcanvas.height, 0, 0, hcanvas.width, hcanvas.height);
 	}
+
+	// Perspective guides belong only to the non-destructive helper layer.
+	if (is_helper_layer) drawGuides(hctx, scale, viewport_x, viewport_y, main_canvas.width, main_canvas.height);
 
 	var tools_to_preview = [...selected_tools];
 
@@ -652,6 +656,7 @@ function reset_file() {
 }
 
 function reset_canvas_and_history() {
+	clearGuides();
 	undos.length = 0;
 	redos.length = 0;
 	current_history_node = root_history_node = make_history_node({
