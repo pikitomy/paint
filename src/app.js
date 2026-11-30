@@ -738,7 +738,6 @@ if (menu_bar_outside_frame) {
 } else {
 	$(menu_bar.element).prependTo($V);
   $awesome_header.insertBefore(menu_bar.element);
-  $("<button type=button class=awesome-gallery-launch>Mi Galería</button>").appendTo($awesome_header).on("click", () => openGallery({canvas:main_canvas,name:()=>file_name,openFile:galleryOpenFile,finishSelection:galleryDeselect}));
 }
 
 $(menu_bar.element).on("info", (event) => {
@@ -861,6 +860,8 @@ const $awesome_undo = $('<button type="button" class="awesome-tool-button" title
 const $awesome_redo = $('<button type="button" class="awesome-tool-button" title="Rehacer (Ctrl+Y)" aria-label="Rehacer">↷</button>').appendTo($awesome_history);
 $awesome_undo.on('click', () => undo());
 $awesome_redo.on('click', () => redo());
+// Gallery shortcut travels with the history buttons when the palette is re-docked.
+$('<button type="button" class="awesome-gallery-launch" title="Mi Galería" aria-label="Mi Galería"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 34" aria-hidden="true"><rect x="9" y="2" width="32" height="25" rx="2" fill="#fff" stroke="#777"/><rect x="2" y="7" width="34" height="25" rx="2" fill="#fff" stroke="#777"/><rect x="5" y="10" width="28" height="19" fill="#a5d9fa"/><circle cx="26" cy="15" r="4" fill="#ffce43"/><path d="M5 29L15 15L23 25L28 20L33 29Z" fill="#4e9b49"/></svg><span>Mi Galería</span></button>').appendTo($awesome_history).on("click", () => openGallery({canvas:main_canvas,name:()=>file_name,openFile:galleryOpenFile,finishSelection:galleryDeselect}));
 // The color box may be recreated when changing layout; move buttons into its dock after each creation.
 function dock_awesome_history() {
   const $paletteDock = $colorbox.closest('.component-area.bottom');
