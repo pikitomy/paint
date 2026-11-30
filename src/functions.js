@@ -1,3 +1,4 @@
+import { gallerySaved } from "./awesome-gallery.js";
 // @ts-check
 // eslint-disable-next-line no-unused-vars
 /* global $thumbnail_window:writable, canvas_bounding_client_rect:writable, current_history_node:writable, file_format:writable, file_name:writable, helper_layer:writable, history_node_to_cancel_to:writable, magnification:writable, monochrome:writable, palette:writable, pointer:writable, return_to_magnification:writable, return_to_tools:writable, root_history_node:writable, saved:writable, selected_colors:writable, selected_tool:writable, selected_tools:writable, selection:writable, show_grid:writable, show_thumbnail:writable, system_file_handle:writable, textbox:writable, thumbnail_canvas:writable, tool_transparent_mode:writable, transparency:writable, undos:writable */
@@ -1209,6 +1210,7 @@ function file_save(maybe_saved_callback = () => { }, update_from_saved = true) {
 		// However, we can still apply format-specific color reduction to the canvas,
 		// and call the "maybe saved" callback, which, as the name implies, is intended to handle the uncertainty.
 		if (success !== false) {
+            void gallerySaved(main_canvas, file_name);
 			if (update_from_saved) {
 				update_from_saved_file(blob);
 			}
@@ -1233,6 +1235,7 @@ function file_save_as(maybe_saved_callback = () => { }, update_from_saved = true
 			});
 		},
 		savedCallbackUnreliable: ({ newFileName, newFileFormatID, newFileHandle, newBlob }) => {
+            void gallerySaved(main_canvas, newFileName);
 			saved = true;
 	window.awesomeClearRecovery?.();
 			system_file_handle = newFileHandle;

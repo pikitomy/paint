@@ -1,3 +1,5 @@
+import { openGallery } from "./awesome-gallery.js";
+import { open_from_file as galleryOpenFile, deselect as galleryDeselect } from "./functions.js";
 // @ts-check
 // eslint-disable-next-line no-unused-vars
 /* global airbrush_size:writable, brush_shape:writable, brush_size:writable, button:writable, ctrl:writable, eraser_size:writable, fill_color:writable, pick_color_slot:writable, history_node_to_cancel_to:writable, MenuBar:writable, my_canvas_height:writable, my_canvas_width:writable, palette:writable, pencil_size:writable, pointer:writable, pointer_active:writable, pointer_buttons:writable, pointer_over_canvas:writable, pointer_previous:writable, pointer_start:writable, pointer_type:writable, pointers:writable, reverse:writable, shift:writable, stroke_color:writable, stroke_size:writable, update_helper_layer_on_pointermove_active:writable */
@@ -736,6 +738,7 @@ if (menu_bar_outside_frame) {
 } else {
 	$(menu_bar.element).prependTo($V);
   $awesome_header.insertBefore(menu_bar.element);
+  $("<button type=button class=awesome-gallery-launch>Mi Galería</button>").appendTo($awesome_header).on("click", () => openGallery({canvas:main_canvas,name:()=>file_name,openFile:galleryOpenFile,finishSelection:galleryDeselect}));
 }
 
 $(menu_bar.element).on("info", (event) => {
