@@ -20,22 +20,43 @@ export function createEmojiTool(undoable) {
  const close = document.createElement('button'); close.type='button'; close.textContent='Cerrar'; panel.append(close);
  document.body.append(panel);
  for(const name of Object.keys(groups)) category.add(new Option(name,name));
- // Local PNGs, lazy-loaded in the picker. No OS emoji font is used.
- function render(){
-   grid.replaceChildren();
-   const query=normalize(search.value.trim()).split(/\s+/).filter(Boolean);
-   const rows=query.length?Object.values(groups).flat():groups[category.value];
-   for(const [key,label,keywords] of rows) {
-     if(!query.every(word=>normalize(label+' '+keywords+' '+key).includes(word))) continue;
-     const button=document.createElement('button'); button.type='button'; button.title=label; button.setAttribute('aria-label',label);
-     const img=document.createElement('img'); img.loading='lazy'; img.decoding='async'; img.alt=''; img.width=32; img.height=32; img.src=assetURL(key); button.append(img);
-     button.addEventListener('click',async()=>{ const next=new Image(); next.src=assetURL(key); try { await next.decode(); } catch(e) { console.error(e); return; } if(!panel.open)return; emoji=next; $picker.find('img').attr('src',next.src); panel.close(); });
-     grid.append(button);
-   } if(!grid.childElementCount) { const empty=document.createElement('span'); empty.textContent='Sin resultados'; grid.append(empty); } grid.scrollTop=0;
+ // Virtual grid: only visible rows plus two rows of overscan are mounted.
+ const catalog=Object.values(groups).flat();
+ const index=new Map(catalog.map(row=>[row,normalize(row.join(' '))]));
+ const content=document.createElement('div'); content.style.position='relative';
+ grid.style.cssText='display:block;height:min(340px,55vh);padding:0;overflow:auto';
+ grid.append(content);
+ let rows=[], frame=0, last='';
+ function paintRows(){
+   frame=0; if(!panel.open)return;
+   const width=grid.clientWidth, cols=Math.max(1,Math.floor(width/54)), step=54;
+   const start=Math.max(0,Math.floor(grid.scrollTop/step)-2);
+   const end=Math.min(Math.ceil(rows.length/cols),Math.ceil((grid.scrollTop+grid.clientHeight)/step)+2);
+   const signature=[width,start,end].join(':'); if(signature===last)return; last=signature;
+   content.style.height=Math.max(48,Math.ceil(rows.length/cols)*step)+'px';
+   const fragment=document.createDocumentFragment();
+   if(!rows.length) fragment.append('Sin resultados');
+   for(let i=start*cols;i<Math.min(rows.length,end*cols);i++){
+     const [key,label]=rows[i], button=document.createElement('button');
+     button.type='button';button.title=label;button.setAttribute('aria-label',label);
+     button.style.cssText=`position:absolute;left:${(i%cols)*100/cols}%;top:${Math.floor(i/cols)*step}px;width:calc(${100/cols}% - 6px)`;
+     const img=document.createElement('img');img.decoding='async';img.alt='';img.width=32;img.height=32;img.src=assetURL(key);button.append(img);
+     button.onclick=async()=>{const next=new Image();next.src=assetURL(key);try{await next.decode();}catch(e){console.error(e);return;}if(!panel.open)return;emoji=next;$picker.find('img').attr('src',next.src);panel.close();};
+     fragment.append(button);
+   }
+   content.replaceChildren(fragment);
  }
+ function schedule(){if(!frame)frame=requestAnimationFrame(paintRows);}
+ function render(){
+   const query=normalize(search.value.trim()).split(/\s+/).filter(Boolean);
+   rows=query.length?catalog.filter(row=>query.every(word=>index.get(row).includes(word))):groups[category.value];
+   grid.scrollTop=0;last='';schedule();
+ }
+ grid.addEventListener('scroll',schedule,{passive:true});
+ new ResizeObserver(schedule).observe(grid);
  search.addEventListener('input',render);
  category.addEventListener('change',()=>{search.value='';render();});
- $picker.on('click',()=>{if(panel.open)return; search.value=''; render(); panel.showModal(); $picker.attr('aria-expanded','true');});
+ $picker.on('click',()=>{if(panel.open)return;search.value='';panel.showModal();render();$picker.attr('aria-expanded','true');});
  close.addEventListener('click',()=>panel.close());
  panel.addEventListener('close',()=>{$picker.attr('aria-expanded','false'); if($picker[0].isConnected)$picker[0].focus();});
  panel.addEventListener('click',e=>{if(e.target===panel){const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)panel.close();}});
